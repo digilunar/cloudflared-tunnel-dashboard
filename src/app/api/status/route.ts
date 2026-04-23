@@ -49,6 +49,7 @@ export async function GET() {
               if (fs.existsSync(metadataPath)) {
                 try {
                   const metadata = JSON.parse(fs.readFileSync(metadataPath, 'utf-8'));
+                  const { credentialsFile, ...safeMetadata } = metadata;
                   if (metadata.fullDomain) tunnel.publicUrl = `https://${metadata.fullDomain}`;
                   tunnel.target = metadata.localPort
                     ? metadata.localPort.startsWith('http')
@@ -56,7 +57,7 @@ export async function GET() {
                       : `http://${metadata.localPort}`
                     : null;
                   tunnel.hostname = metadata.fullDomain || metadata.subdomain || null;
-                  tunnel.metadata = metadata;
+                  tunnel.metadata = safeMetadata;
                 } catch (e) {
                   console.log(`Error reading metadata for ${tunnelName}:`, e);
                 }

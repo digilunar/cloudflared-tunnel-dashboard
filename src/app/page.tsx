@@ -29,6 +29,7 @@ export default function Dashboard() {
   const [creating, setCreating] = useState(false);
   const [deletingMap, setDeletingMap] = useState<Record<string, boolean>>({});
   const [togglingMap, setTogglingMap] = useState<Record<string, boolean>>({});
+  const [loggingOut, setLoggingOut] = useState(false);
 
   // Form state for tunnel creation
   const [tunnelName, setTunnelName] = useState('');
@@ -48,6 +49,17 @@ export default function Dashboard() {
     } finally {
       window.clearTimeout(timeoutId);
       setLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await fetch('/api/auth', { method: 'DELETE' });
+      window.location.href = '/login';
+    } catch (e) {
+      console.error('Logout error:', e);
+      setLoggingOut(false);
     }
   };
 
@@ -365,6 +377,14 @@ export default function Dashboard() {
             }}>
              ✓ Authenticated
            </span>
+           <button 
+             className="btn-outline" 
+             style={{ padding: '0.5rem 1rem', fontSize: '0.875rem', color: 'var(--danger)', borderColor: 'rgba(239, 68, 68, 0.3)' }}
+             onClick={handleLogout}
+             disabled={loggingOut}
+           >
+             {loggingOut ? 'Signing out...' : '🚪 Logout'}
+           </button>
         </div>
       </header>
 
